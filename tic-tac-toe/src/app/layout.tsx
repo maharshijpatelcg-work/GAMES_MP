@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GridZero | Premium Tic-Tac-Toe",
+  title: "Tic-Tac-Toe | Premium Tic-Tac-Toe",
   description:
-    "Challenge friends online or test your strategy against AI in GridZero, a premium Tic-Tac-Toe experience.",
-  applicationName: "GridZero",
+    "Challenge friends online or test your strategy against AI in Tic-Tac-Toe, a premium Tic-Tac-Toe experience.",
+  applicationName: "Tic-Tac-Toe",
   keywords: [
-    "GridZero",
+    "Tic-Tac-Toe",
     "Tic Tac Toe",
     "Online Multiplayer",
     "Strategy Game",
@@ -27,3 +27,4 @@ export default function RootLayout({
     </html>
   );
 }
+

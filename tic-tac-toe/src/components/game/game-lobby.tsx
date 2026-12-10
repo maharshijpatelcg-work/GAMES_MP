@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { TicTacToeGame } from "@/components/game/tic-tac-toe-game";
+import { OnlineMultiplayer } from "@/components/game/online-multiplayer";
 
 import { useState } from "react";
 import {
@@ -10,12 +11,10 @@ import {
   Circle,
   Cpu,
   Globe2,
-  Radio,
   ShieldCheck,
   Sparkles,
   Trophy,
   Users,
-  Wifi,
   X,
   Zap,
 } from "lucide-react";
@@ -69,7 +68,7 @@ export function GameLobby() {
   return (
     <main className="site-shell">
       <header className="topbar">
-        <Link className="brand" href="/" aria-label="GridZero home">
+        <Link className="brand" href="/" aria-label="Tic-Tac-Toe home">
           <span className="brand-mark">
             <span />
             <span />
@@ -292,53 +291,7 @@ export function GameLobby() {
           </button>
         </div>
 
-        {mode === "online" && (
-          <div className="selection-panel" key="online">
-            <div className="panel-heading">
-              <div>
-                <span className="panel-kicker">ONLINE MULTIPLAYER</span>
-                <h3>Bring someone to the grid.</h3>
-                <p>Everything you need for a connected match.</p>
-              </div>
-              <span className="server-status">
-                <span />
-                SERVER SETUP NEXT
-              </span>
-            </div>
-
-            <div className="online-feature-grid">
-              <div className="online-feature">
-                <span><Users size={18} /></span>
-                <div>
-                  <strong>Private Rooms</strong>
-                  <small>Play with your friends.</small>
-                </div>
-              </div>
-
-              <div className="online-feature">
-                <span><Radio size={18} /></span>
-                <div>
-                  <strong>Quick Match</strong>
-                  <small>Find another player.</small>
-                </div>
-              </div>
-
-              <div className="online-feature">
-                <span><Wifi size={18} /></span>
-                <div>
-                  <strong>Live Moves</strong>
-                  <small>Instant board synchronization.</small>
-                </div>
-              </div>
-            </div>
-
-            <div className="panel-footnote">
-              <Zap size={15} />
-              Node.js + Socket.IO multiplayer connectivity will be
-              implemented in the multiplayer milestone.
-            </div>
-          </div>
-        )}
+        {mode === "online" && <OnlineMultiplayer />}
 
         {mode === "computer" && (
           <div className="selection-panel" key="computer">
@@ -393,7 +346,7 @@ export function GameLobby() {
       </section>
 
       <footer className="site-footer">
-        <Link className="footer-brand" href="/">GRIDZERO<span>®</span></Link>
+        <Link className="footer-brand" href="/">TIC-TAC-TOE</Link>
         <span>DESIGNED FOR THE LOVE OF THE GAME.</span>
         <span className="footer-right">THINK BEFORE YOU MOVE <X size={12} /></span>
       </footer>
@@ -446,5 +399,8 @@ export function GameLobby() {
     </main>
   );
 }
+
+
+
 
 
