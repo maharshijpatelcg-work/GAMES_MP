@@ -169,3 +169,7 @@ export function getComputerMove(
 
   return bestMove;
 }
+
+export function getNextPlayer(currentPlayer: PlayerMark): PlayerMark {
+  return currentPlayer === "X" ? "O" : "X";
+}

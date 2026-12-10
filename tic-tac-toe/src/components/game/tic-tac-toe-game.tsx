@@ -7,6 +7,7 @@ import {
   Circle,
   RotateCcw,
   Trophy,
+  Users,
   X,
   Zap,
 } from "lucide-react";
@@ -14,62 +15,83 @@ import {
 import {
   getComputerMove,
   getGameResult,
+  getNextPlayer,
   getWinningLine,
   type Cell,
   type Difficulty,
   type GameOutcome,
+  type PlayerMark,
 } from "@/lib/game/tic-tac-toe";
 
 interface TicTacToeGameProps {
+  mode: "two-player" | "computer";
   difficulty: Difficulty;
   onExit: () => void;
 }
 
 interface Score {
-  you: number;
-  computer: number;
+  x: number;
+  o: number;
   draws: number;
 }
 
 export function TicTacToeGame({
+  mode,
   difficulty,
   onExit,
 }: TicTacToeGameProps) {
   const [board, setBoard] = useState<Cell[]>(() => Array(9).fill(null));
+  const [currentTurn, setCurrentTurn] = useState<PlayerMark>("X");
 
   const [score, setScore] = useState<Score>({
-    you: 0,
-    computer: 0,
+    x: 0,
+    o: 0,
     draws: 0,
   });
 
   const result = getGameResult(board);
   const winningLine = getWinningLine(board);
+  const isTwoPlayer = mode === "two-player";
 
   const difficultyLabel =
     difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
 
-  function updateScore(outcome: GameOutcome) {
+  function updateScore(outcome: Exclude<GameOutcome, null>) {
     setScore((current) => {
       if (outcome === "X") {
-        return { ...current, you: current.you + 1 };
+        return { ...current, x: current.x + 1 };
       }
 
       if (outcome === "O") {
-        return { ...current, computer: current.computer + 1 };
+        return { ...current, o: current.o + 1 };
       }
 
-      if (outcome === "draw") {
-        return { ...current, draws: current.draws + 1 };
-      }
-
-      return current;
+      return { ...current, draws: current.draws + 1 };
     });
   }
 
   function handleMove(index: number) {
     if (result !== null || board[index] !== null) return;
 
+    // LOCAL TWO-PLAYER GAME
+    if (isTwoPlayer) {
+      const nextBoard = [...board];
+      nextBoard[index] = currentTurn;
+
+      const nextResult = getGameResult(nextBoard);
+
+      setBoard(nextBoard);
+
+      if (nextResult !== null) {
+        updateScore(nextResult);
+      } else {
+        setCurrentTurn(getNextPlayer(currentTurn));
+      }
+
+      return;
+    }
+
+    // PLAYER VS COMPUTER
     const nextBoard = [...board];
     nextBoard[index] = "X";
 
@@ -101,21 +123,36 @@ export function TicTacToeGame({
 
   function restartGame() {
     setBoard(Array(9).fill(null));
+    setCurrentTurn("X");
   }
 
   function resetSession() {
     setBoard(Array(9).fill(null));
-    setScore({ you: 0, computer: 0, draws: 0 });
+    setCurrentTurn("X");
+    setScore({ x: 0, o: 0, draws: 0 });
   }
 
   const status =
     result === "X"
-      ? "Victory! You won this round."
+      ? isTwoPlayer
+        ? "Player X wins this round!"
+        : "Victory! You won this round."
       : result === "O"
-        ? "The computer won this round."
+        ? isTwoPlayer
+          ? "Player O wins this round!"
+          : "The computer won this round."
         : result === "draw"
           ? "A draw. Nobody takes this round."
-          : "Your turn. Place your X.";
+          : isTwoPlayer
+            ? `Player ${currentTurn}'s turn. Make your move.`
+            : "Your turn. Place your X.";
+
+  const turnLabel =
+    result !== null
+      ? "ROUND FINISHED"
+      : isTwoPlayer
+        ? `PLAYER ${currentTurn} · YOUR TURN`
+        : "YOUR TURN · X";
 
   return (
     <main className="game-screen">
@@ -132,12 +169,12 @@ export function TicTacToeGame({
             <span />
             <span />
           </span>
-          GRID<span>ZERO</span>
+          TIC-TAC-TOE
         </div>
 
         <div className="game-mode-label">
-          <Bot size={15} />
-          VS COMPUTER
+          {isTwoPlayer ? <Users size={15} /> : <Bot size={15} />}
+          {isTwoPlayer ? "2 PLAYERS" : "VS COMPUTER"}
         </div>
       </header>
 
@@ -145,32 +182,35 @@ export function TicTacToeGame({
         <div className="game-intro">
           <div className="eyebrow">
             <span className="eyebrow-line" />
-            THE STRATEGY ARENA
+            {isTwoPlayer ? "LOCAL MULTIPLAYER" : "THE STRATEGY ARENA"}
           </div>
 
           <h1>
-            Your move<span>.</span>
+            {isTwoPlayer ? "Pass & play" : "Your move"}
+            <span>.</span>
           </h1>
 
           <p>
-            Outsmart the machine. Protect your line. Take the victory.
+            {isTwoPlayer
+              ? "Two players. One board. Take turns and claim the victory."
+              : "Outsmart the machine. Protect your line. Take the victory."}
           </p>
         </div>
 
         <div className="game-meta-row">
           <div className="game-difficulty">
             <span className="game-meta-icon">
-              <Zap size={15} />
+              {isTwoPlayer ? <Users size={15} /> : <Zap size={15} />}
             </span>
             <div>
-              <small>AI DIFFICULTY</small>
-              <strong>{difficultyLabel}</strong>
+              <small>{isTwoPlayer ? "GAME MODE" : "AI DIFFICULTY"}</small>
+              <strong>{isTwoPlayer ? "Two Players" : difficultyLabel}</strong>
             </div>
           </div>
 
           <div className="game-turn-label">
             <span className={result ? "turn-dot turn-finished" : "turn-dot"} />
-            {result ? "ROUND FINISHED" : "YOUR TURN · X"}
+            {turnLabel}
           </div>
         </div>
 
@@ -178,9 +218,9 @@ export function TicTacToeGame({
           <div className="game-score-card score-human">
             <div className="score-card-label">
               <span className="score-mark score-mark-x"><X size={17} /></span>
-              <span>YOU</span>
+              <span>{isTwoPlayer ? "PLAYER X" : "YOU"}</span>
             </div>
-            <strong>{score.you.toString().padStart(2, "0")}</strong>
+            <strong>{score.x.toString().padStart(2, "0")}</strong>
             <small>PLAYER X</small>
           </div>
 
@@ -196,9 +236,9 @@ export function TicTacToeGame({
           <div className="game-score-card score-ai">
             <div className="score-card-label">
               <span className="score-mark score-mark-o"><Circle size={16} /></span>
-              <span>COMPUTER</span>
+              <span>{isTwoPlayer ? "PLAYER O" : "COMPUTER"}</span>
             </div>
-            <strong>{score.computer.toString().padStart(2, "0")}</strong>
+            <strong>{score.o.toString().padStart(2, "0")}</strong>
             <small>PLAYER O</small>
           </div>
         </div>
@@ -245,7 +285,9 @@ export function TicTacToeGame({
             aria-live="polite"
           >
             {result === "X" && <Trophy size={17} />}
-            {result === "O" && <Bot size={17} />}
+            {result === "O" && (
+              isTwoPlayer ? <Trophy size={17} /> : <Bot size={17} />
+            )}
             {result === "draw" && <Circle size={15} />}
             {result === null && <span className="status-pulse" />}
             <span>{status}</span>
@@ -264,9 +306,19 @@ export function TicTacToeGame({
         </div>
 
         <div className="game-bottom-note">
-          <span><X size={13} /> YOU PLAY AS X</span>
-          <span><Bot size={13} /> COMPUTER PLAYS O</span>
-          <span><Trophy size={13} /> FIRST TO THREE WINS</span>
+          {isTwoPlayer ? (
+            <>
+              <span><X size={13} /> PLAYER X STARTS</span>
+              <span><Circle size={13} /> PLAYER O FOLLOWS</span>
+              <span><Users size={13} /> PASS THE DEVICE</span>
+            </>
+          ) : (
+            <>
+              <span><X size={13} /> YOU PLAY AS X</span>
+              <span><Bot size={13} /> COMPUTER PLAYS O</span>
+              <span><Trophy size={13} /> HIGH AI USES MINIMAX</span>
+            </>
+          )}
         </div>
       </section>
     </main>

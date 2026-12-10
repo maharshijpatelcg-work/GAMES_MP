@@ -5,6 +5,7 @@ import {
   getAvailableMoves,
   getComputerMove,
   getGameResult,
+  getNextPlayer,
   getWinningLine,
   type Cell,
 } from "./tic-tac-toe";
@@ -161,4 +162,12 @@ test("HIGH AI cannot be forced to lose from an empty board", () => {
   }
 
   assert.equal(humanCanForceWin(Array(9).fill(null)), false);
+});
+
+test("local two-player mode switches from X to O", () => {
+  assert.equal(getNextPlayer("X"), "O");
+});
+
+test("local two-player mode switches from O back to X", () => {
+  assert.equal(getNextPlayer("O"), "X");
 });

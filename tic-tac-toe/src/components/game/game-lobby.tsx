@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { TicTacToeGame } from "@/components/game/tic-tac-toe-game";
-import { OnlineMultiplayer } from "@/components/game/online-multiplayer";
+
 
 import { useState } from "react";
 import {
@@ -10,7 +10,6 @@ import {
   Bot,
   Circle,
   Cpu,
-  Globe2,
   ShieldCheck,
   Sparkles,
   Trophy,
@@ -19,7 +18,7 @@ import {
   Zap,
 } from "lucide-react";
 
-type GameMode = "online" | "computer" | null;
+type GameMode = "two-player" | "computer" | null;
 type Difficulty = "low" | "medium" | "high";
 
 const difficulties: {
@@ -54,13 +53,14 @@ export function GameLobby() {
   const [mode, setMode] = useState<GameMode>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [showGuide, setShowGuide] = useState(false);
-  const [activeGame, setActiveGame] = useState(false);
+  const [activeGameMode, setActiveGameMode] = useState<"two-player" | "computer" | null>(null);
 
-  if (activeGame) {
+  if (activeGameMode !== null) {
     return (
       <TicTacToeGame
+        mode={activeGameMode}
         difficulty={difficulty}
-        onExit={() => setActiveGame(false)}
+        onExit={() => setActiveGameMode(null)}
       />
     );
   }
@@ -112,8 +112,8 @@ export function GameLobby() {
 
           <p className="hero-description">
             Three in a row is just the beginning.
-            Challenge a friend online or test your
-            strategy against an intelligent opponent.
+            Play with a friend on one device or
+            challenge an intelligent computer opponent.
           </p>
 
           <a className="hero-cta" href="#game-modes">
@@ -232,29 +232,29 @@ export function GameLobby() {
         <div className="mode-grid">
           <button
             type="button"
-            className={`mode-card online-card ${mode === "online" ? "mode-selected" : ""}`}
-            onClick={() => setMode(mode === "online" ? null : "online")}
-            aria-pressed={mode === "online"}
+            className={`mode-card ${mode === "two-player" ? "mode-selected" : ""}`}
+            onClick={() => setMode(mode === "two-player" ? null : "two-player")}
+            aria-pressed={mode === "two-player"}
           >
             <div className="mode-card-top">
-              <span className="mode-icon online-icon">
-                <Globe2 size={22} />
+              <span className="mode-icon">
+                <Users size={22} />
               </span>
-              <span className="mode-number">01 / MULTIPLAYER</span>
+              <span className="mode-number">01 / LOCAL MULTIPLAYER</span>
             </div>
 
             <div className="mode-card-content">
-              <span className="mode-tag"><span /> CONNECT & COMPETE</span>
-              <h3>Play Online</h3>
+              <span className="mode-tag"><span /> PLAY TOGETHER</span>
+              <h3>2 Players</h3>
               <p>
-                Challenge another player from anywhere.
-                Create private rooms, invite friends
-                and compete in real time.
+                Play with a friend on the same device.
+                Take turns placing X and O to get
+                three marks in a row.
               </p>
             </div>
 
             <div className="mode-card-bottom">
-              <span>EXPLORE MULTIPLAYER</span>
+              <span>START LOCAL MATCH</span>
               <span className="mode-arrow"><ArrowUpRight size={19} /></span>
             </div>
           </button>
@@ -289,7 +289,35 @@ export function GameLobby() {
           </button>
         </div>
 
-        {mode === "online" && <OnlineMultiplayer />}
+        {mode === "two-player" && (
+          <div className="selection-panel" key="two-player">
+            <div className="panel-heading">
+              <div>
+                <span className="panel-kicker">LOCAL MULTIPLAYER</span>
+                <h3>Two players. One board.</h3>
+                <p>Pass the device and take turns. No internet or server needed.</p>
+              </div>
+              <span className="ai-status">
+                <Users size={15} />
+                SAME DEVICE
+              </span>
+            </div>
+
+            <div className="panel-footnote">
+              <ShieldCheck size={15} />
+              Player X starts first. Player O takes the next turn after every move.
+            </div>
+
+            <button
+              type="button"
+              className="start-game-button"
+              onClick={() => setActiveGameMode("two-player")}
+            >
+              Start 2-player match
+              <span><ArrowUpRight size={17} /></span>
+            </button>
+          </div>
+        )}
 
         {mode === "computer" && (
           <div className="selection-panel" key="computer">
@@ -328,7 +356,7 @@ export function GameLobby() {
             <button
               type="button"
               className="start-game-button"
-              onClick={() => setActiveGame(true)}
+              onClick={() => setActiveGameMode("computer")}
             >
               Start AI match
               <span><ArrowUpRight size={17} /></span>
@@ -397,6 +425,7 @@ export function GameLobby() {
     </main>
   );
 }
+
 
 
 
