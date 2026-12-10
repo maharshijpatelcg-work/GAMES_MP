@@ -54,11 +54,14 @@ export function GameLobby() {
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [showGuide, setShowGuide] = useState(false);
   const [activeGameMode, setActiveGameMode] = useState<"two-player" | "computer" | null>(null);
+  const [playerXName, setPlayerXName] = useState("");
+  const [playerOName, setPlayerOName] = useState("");
 
   if (activeGameMode !== null) {
     return (
       <TicTacToeGame
         mode={activeGameMode}
+        playerNames={{ x: playerXName.trim(), o: playerOName.trim() }}
         difficulty={difficulty}
         onExit={() => setActiveGameMode(null)}
       />
@@ -289,34 +292,85 @@ export function GameLobby() {
           </button>
         </div>
 
-        {mode === "two-player" && (
-          <div className="selection-panel" key="two-player">
+                {mode === "two-player" && (
+          <form
+            className="selection-panel name-setup-panel"
+            key="two-player"
+            onSubmit={(event) => {
+              event.preventDefault();
+
+              if (!playerXName.trim() || !playerOName.trim()) {
+                return;
+              }
+
+              setActiveGameMode("two-player");
+            }}
+          >
             <div className="panel-heading">
               <div>
                 <span className="panel-kicker">LOCAL MULTIPLAYER</span>
-                <h3>Two players. One board.</h3>
-                <p>Pass the device and take turns. No internet or server needed.</p>
+                <h3>Who is playing today?</h3>
+                <p>Enter both player names before starting the match.</p>
               </div>
+
               <span className="ai-status">
                 <Users size={15} />
                 SAME DEVICE
               </span>
             </div>
 
+            <div className="player-name-grid">
+              <div className="player-name-field">
+                <label htmlFor="player-x-name">
+                  <span className="name-mark name-mark-x">X</span>
+                  Player X
+                </label>
+
+                <input
+                  id="player-x-name"
+                  type="text"
+                  value={playerXName}
+                  onChange={(event) => setPlayerXName(event.target.value)}
+                  placeholder="Enter Player X name"
+                  maxLength={20}
+                  autoComplete="off"
+                  required
+                />
+              </div>
+
+              <div className="player-name-field">
+                <label htmlFor="player-o-name">
+                  <span className="name-mark name-mark-o">O</span>
+                  Player O
+                </label>
+
+                <input
+                  id="player-o-name"
+                  type="text"
+                  value={playerOName}
+                  onChange={(event) => setPlayerOName(event.target.value)}
+                  placeholder="Enter Player O name"
+                  maxLength={20}
+                  autoComplete="off"
+                  required
+                />
+              </div>
+            </div>
+
             <div className="panel-footnote">
               <ShieldCheck size={15} />
-              Player X starts first. Player O takes the next turn after every move.
+              Player X starts first. Player O plays after X.
             </div>
 
             <button
-              type="button"
+              type="submit"
               className="start-game-button"
-              onClick={() => setActiveGameMode("two-player")}
+              disabled={!playerXName.trim() || !playerOName.trim()}
             >
-              Start 2-player match
+              Start match
               <span><ArrowUpRight size={17} /></span>
             </button>
-          </div>
+          </form>
         )}
 
         {mode === "computer" && (
@@ -425,6 +479,7 @@ export function GameLobby() {
     </main>
   );
 }
+
 
 
 

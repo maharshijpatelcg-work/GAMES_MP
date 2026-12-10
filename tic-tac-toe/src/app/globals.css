@@ -1789,3 +1789,93 @@ a:focus-visible {
   }
 }
 
+
+/* ============================================================
+   TIC-TAC-TOE - LOCAL PLAYER NAME SETUP
+   ============================================================ */
+
+.player-name-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.player-name-field {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+.player-name-field label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #c9dcd3;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.name-mark {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.name-mark-x {
+  color: var(--accent);
+  background: rgba(140,228,202,0.07);
+  border-color: rgba(140,228,202,0.2);
+}
+
+.name-mark-o {
+  color: #bdcec7;
+  background: rgba(189,206,199,0.07);
+}
+
+.player-name-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid rgba(190,230,222,0.15);
+  border-radius: 7px;
+  outline: none;
+  background: rgba(0,0,0,0.22);
+  color: #e8f5ef;
+  font: inherit;
+  font-size: 12px;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.player-name-field input::placeholder {
+  color: #667c71;
+}
+
+.player-name-field input:focus {
+  border-color: rgba(140,228,202,0.6);
+  background: rgba(140,228,202,0.035);
+}
+
+.player-name-field input:invalid:not(:placeholder-shown) {
+  border-color: rgba(215,120,120,0.5);
+}
+
+.name-setup-panel .start-game-button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .player-name-grid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+}
