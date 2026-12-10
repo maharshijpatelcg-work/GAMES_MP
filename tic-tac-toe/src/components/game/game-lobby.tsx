@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
+import { TicTacToeGame } from "@/components/game/tic-tac-toe-game";
 
 import { useState } from "react";
 import {
@@ -54,6 +55,16 @@ export function GameLobby() {
   const [mode, setMode] = useState<GameMode>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [showGuide, setShowGuide] = useState(false);
+  const [activeGame, setActiveGame] = useState(false);
+
+  if (activeGame) {
+    return (
+      <TicTacToeGame
+        difficulty={difficulty}
+        onExit={() => setActiveGame(false)}
+      />
+    );
+  }
 
   return (
     <main className="site-shell">
@@ -363,10 +374,19 @@ export function GameLobby() {
               ))}
             </div>
 
+            <button
+              type="button"
+              className="start-game-button"
+              onClick={() => setActiveGame(true)}
+            >
+              Start AI match
+              <span><ArrowUpRight size={17} /></span>
+            </button>
+
             <div className="panel-footnote">
               <Zap size={15} />
               {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} difficulty
-              selected. AI game logic will be connected in the next milestone.
+              selected. Your computer opponent is ready.
             </div>
           </div>
         )}
@@ -426,4 +446,5 @@ export function GameLobby() {
     </main>
   );
 }
+
 

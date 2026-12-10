@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:game": "tsx --test src/lib/game/tic-tac-toe.test.ts"
   },
   "dependencies": {
     "lucide-react": "^1.89.0",
