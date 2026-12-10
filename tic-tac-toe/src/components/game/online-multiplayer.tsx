@@ -329,7 +329,7 @@ export function OnlineMultiplayer() {
           }`}
         >
           {connected ? <Wifi size={14} /> : <WifiOff size={14} />}
-          {connected ? "SERVER ONLINE" : "CONNECTING"}
+          {connected ? "SERVER ONLINE" : phase === "connecting" ? "CONNECTING" : "SERVER OFFLINE"}
         </span>
       </div>
 
@@ -622,6 +622,7 @@ export function OnlineMultiplayer() {
     </section>
   );
 }
+
 
 
 

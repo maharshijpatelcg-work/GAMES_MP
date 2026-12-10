@@ -75,9 +75,7 @@ export function GameLobby() {
             <span />
             <span />
           </span>
-          <span className="brand-word">
-            GRID<span>ZERO</span>
-          </span>
+          <span className="brand-word">TIC-TAC-TOE</span>
         </Link>
 
         <div className="topbar-center">
@@ -399,6 +397,7 @@ export function GameLobby() {
     </main>
   );
 }
+
 
 
 
